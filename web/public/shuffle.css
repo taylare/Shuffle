@@ -69,7 +69,8 @@ footer a { color: inherit; }
 .finish { background: var(--sun); border-color: var(--sun); }
 .finish label { color: var(--ink); }
 .finish input, .finish select { border-color: transparent; }
-#pages li { border-top: 4px solid var(--coral); }
-#pages li:nth-child(3n + 2) { border-top-color: var(--sun); }
-#pages li:nth-child(3n) { border-top-color: var(--accent); }
 .ghost:hover:not(:disabled) { border-color: var(--coral); }
+#pages li:nth-child(3n + 1) .thumb { background: #ffe3e0; }
+#pages li:nth-child(3n + 2) .thumb { background: #fff0cc; }
+#pages li:nth-child(3n) .thumb { background: #e0e3ff; }
+#pages li:hover { border-color: var(--coral); }
