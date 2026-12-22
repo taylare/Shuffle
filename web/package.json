@@ -1,0 +1,19 @@
+{
+  "name": "shuffle",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "description": "Reorder, merge, compress, sign and edit PDFs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "sortablejs": "^1.15.7"
+  }
+}
