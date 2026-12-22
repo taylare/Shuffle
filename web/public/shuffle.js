@@ -9,6 +9,7 @@ let order = []; // The pages as they will be saved: which page, how far turned, 
 let stamp = 0; // Bumped on every change so page pictures are fetched afresh
 let viewing = null; // The page number open in the viewer
 let signature = null; // A drawn signature waiting to be placed
+let editing = null; // The page and line being reworded
 let toastTimer;
 
 function toast(message) {
@@ -134,6 +135,7 @@ function render() {
 async function showPage() {
   if (viewing === null || viewing >= file.pages.length) return $('#viewer').close();
   const number = viewing;
+  closeEditor();
   $('#sheet-image').src = picture(number, 1100);
   $('#viewer-title').textContent = `Page ${order.findIndex((entry) => entry.page === number) + 1}`;
   $('#sheet').classList.toggle('placing', Boolean(signature));
@@ -141,44 +143,50 @@ async function showPage() {
   const lines = await api(`/${file.id}/pages/${number}/lines`);
   if (number !== viewing) return;
   $('#viewer-hint').textContent = signature
-    ? 'Click where your signature should go.'
+    ? 'Tap where your signature should go.'
     : lines.length
-      ? 'Click any line to change its words. Press Enter to save.'
+      ? 'Tap a line to change its words, then press Save.'
       : 'No editable text on this page. A scanned page is a picture, so it can only be signed.';
   $('#lines').replaceChildren(
     ...lines.map((line) => {
       const box = element('button', 'line');
       box.setAttribute('aria-label', `Edit: ${line.text}`);
       for (const side of ['left', 'top', 'width', 'height']) box.style[side] = `${line[side] * 100}%`;
-      box.addEventListener('click', () => editLine(number, line));
+      box.addEventListener('click', () => editLine(number, line, box));
       return box;
     }),
   );
 }
 
-function editLine(number, line) {
-  $('.editing')?.remove();
-  const input = element('input', 'editing');
-  input.value = line.text;
-  input.style.left = `${line.left * 100}%`;
-  input.style.top = `${line.top * 100}%`;
-  input.style.width = `${Math.max(line.width, 0.35) * 100}%`;
-  input.setAttribute('aria-label', 'New wording');
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      // Keeps Escape from closing the whole page view
-      event.preventDefault();
-      input.remove();
-    }
-    if (event.key !== 'Enter') return;
-    input.disabled = true;
-    attempt(async () => {
-      accept(await api(`/${file.id}/pages/${number}/lines`, { method: 'PUT', json: { line: line.line, text: input.value } }));
-      input.remove();
-    });
-  });
-  $('#lines').append(input);
-  input.focus();
+/** Put the chosen line's wording in the editing bar and mark it on the page. */
+function editLine(number, line, box) {
+  closeEditor();
+  editing = { number, line: line.line };
+  box.classList.add('chosen');
+  $('#edit').hidden = false;
+  $('#edit-text').value = line.text;
+  $('#edit-text').focus({ preventScroll: true });
+}
+
+function closeEditor() {
+  editing = null;
+  $('.chosen')?.classList.remove('chosen');
+  $('#edit-text').blur();
+  $('#edit').hidden = true;
+}
+
+async function saveLine() {
+  if (!editing) return;
+  const { number, line } = editing;
+  $('#edit-save').disabled = true;
+  try {
+    const next = await api(`/${file.id}/pages/${number}/lines`, { method: 'PUT', json: { line, text: $('#edit-text').value } });
+    closeEditor();
+    accept(next);
+    toast('Saved.');
+  } finally {
+    $('#edit-save').disabled = false;
+  }
 }
 
 async function download(entries, button) {
@@ -267,6 +275,18 @@ $('#close').addEventListener('click', () => $('#viewer').close());
 $('#viewer').addEventListener('close', () => {
   viewing = null;
   signature = null;
+  closeEditor();
+});
+$('#edit').addEventListener('submit', (event) => {
+  event.preventDefault();
+  attempt(saveLine);
+});
+$('#edit-cancel').addEventListener('click', closeEditor);
+$('#edit-text').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  // Keeps Escape from closing the whole page view
+  event.preventDefault();
+  closeEditor();
 });
 $('#download').addEventListener('click', (event) => attempt(() => download(order, event.target)));
 $('#extract').addEventListener('click', (event) => attempt(() => download(order.filter((entry) => entry.ticked), event.target)));

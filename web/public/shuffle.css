@@ -57,7 +57,6 @@ dialog::backdrop { background: rgb(16 24 40 / 55%); }
 /* Each line of text on the page gets a box that can be clicked */
 .line { position: absolute; border: 0; border-radius: 2px; padding: 0; background: transparent; cursor: text; }
 .line:hover, .line:focus-visible { background: rgb(59 70 241 / 14%); box-shadow: 0 0 0 1px var(--accent); }
-.editing { position: absolute; z-index: 1; min-width: 160px; border: 1px solid var(--accent); border-radius: 4px; padding: 2px 6px; background: var(--paper); }
 #pad { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); touch-action: none; }
 #toast { position: fixed; bottom: 18px; left: 50%; translate: -50%; width: max-content; max-width: 90vw; margin: 0; padding: 10px 18px; border-radius: 12px; background: var(--ink); color: #fff; z-index: 3; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -74,3 +73,21 @@ footer a { color: inherit; }
 #pages li:nth-child(3n + 2) .thumb { background: #fff0cc; }
 #pages li:nth-child(3n) .thumb { background: #e0e3ff; }
 #pages li:hover { border-color: var(--coral); }
+
+/* Phones zoom in on any box with text under 16px, and stay zoomed */
+input, select { font-size: 16px; }
+button, .button, #sheet { touch-action: manipulation; }
+.viewer-top { position: sticky; top: -16px; z-index: 2; margin: -16px -16px 0; padding: 16px 16px 8px; background: var(--desk); }
+#edit { display: flex; gap: 8px; margin-top: 10px; }
+#edit input { flex: 1; min-width: 0; border: 2px solid var(--accent); border-radius: 8px; padding: 6px 10px; background: var(--paper); }
+.line.chosen { background: rgb(255 197 61 / 35%); box-shadow: 0 0 0 2px var(--coral); }
+
+/* Touch screens have no hover, so show what can be tapped */
+@media (pointer: coarse) {
+  .line:not(.chosen) { background: rgb(59 70 241 / 8%); }
+}
+/* On a phone the page view takes the whole screen */
+@media (max-width: 600px) {
+  #viewer { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; }
+  .viewer-bar { gap: 6px; }
+}

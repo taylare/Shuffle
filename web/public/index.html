@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Shuffle: PDF editor</title>
   <link rel="icon" href="/shuffle.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shuffle.css">
@@ -56,11 +56,19 @@
 
   <!-- One page, up close -->
   <dialog id="viewer">
-    <div class="viewer-bar">
-      <strong id="viewer-title"></strong>
-      <button id="sign" class="ghost">Sign</button>
-      <button id="viewer-undo" class="ghost">Undo</button>
-      <button id="close" class="button small">Done</button>
+    <div class="viewer-top">
+      <div class="viewer-bar">
+        <strong id="viewer-title"></strong>
+        <button id="sign" class="ghost">Sign</button>
+        <button id="viewer-undo" class="ghost">Undo</button>
+        <button id="close" class="button small">Done</button>
+      </div>
+      <!-- Stays at the top, where a phone keyboard cannot cover it -->
+      <form id="edit" hidden>
+        <input id="edit-text" aria-label="New wording" enterkeyhint="done" autocomplete="off">
+        <button id="edit-save" class="button small">Save</button>
+        <button id="edit-cancel" type="button" class="ghost">Cancel</button>
+      </form>
     </div>
     <p id="viewer-hint" class="hint"></p>
     <div id="sheet"><img id="sheet-image" alt="The page"><div id="lines"></div></div>
