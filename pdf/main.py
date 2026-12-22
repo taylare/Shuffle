@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 import documents
 import operations
+import text
 from documents import DocumentError
 
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -32,6 +33,11 @@ class Picture(BaseModel):
     x: float = Field(ge=0, le=1)
     y: float = Field(ge=0, le=1)
     width: float = Field(gt=0.02, le=1)
+
+
+class NewText(BaseModel):
+    line: int = Field(ge=0)
+    text: str = Field(max_length=500)
 
 
 @app.exception_handler(DocumentError)
@@ -89,6 +95,22 @@ async def place_picture(document_id: str, number: int, picture: Picture):
     with documents.open_latest(document_id) as pdf:
         check_page(pdf, number)
         operations.add_picture(pdf, number, picture.image, picture.x, picture.y, picture.width)
+        documents.save_version(document_id, pdf)
+    return describe(document_id)
+
+
+@app.get("/documents/{document_id}/pages/{number}/lines")
+async def page_lines(document_id: str, number: int):
+    with documents.open_latest(document_id) as pdf:
+        check_page(pdf, number)
+        return text.list_lines(pdf[number])
+
+
+@app.put("/documents/{document_id}/pages/{number}/lines")
+async def edit_line(document_id: str, number: int, change: NewText):
+    with documents.open_latest(document_id) as pdf:
+        check_page(pdf, number)
+        text.replace_line(pdf, pdf[number], change.line, change.text)
         documents.save_version(document_id, pdf)
     return describe(document_id)
 
