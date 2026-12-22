@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shuffle: PDF editor</title>
+  <link rel="icon" href="/shuffle.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shuffle.css">
+</head>
+<body>
+  <header>
+    <a href="/" class="brand"><img src="/shuffle.svg" alt="" width="40" height="40">Shuffle</a>
+    <button id="forget" class="ghost" hidden>Delete and start over</button>
+  </header>
+
+  <!-- Start screen -->
+  <main id="home">
+    <div class="fan" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Sort your PDF out</h1>
+    <p class="lead">Reorder, merge, compress, sign and fix the wording. Drop a PDF or a photo anywhere on this page.</p>
+    <label class="button" for="files">Choose files</label>
+    <p class="note">Files are deleted after an hour of no use, or as soon as you press Delete.</p>
+  </main>
+
+  <!-- The editor -->
+  <main id="editor" hidden>
+    <div class="toolbar">
+      <label class="button small" for="files">Add files</label>
+      <button id="undo" class="ghost">Undo</button>
+      <span id="summary"></span>
+    </div>
+    <p class="hint">Drag pages to reorder them. Open a page to edit its words or sign it.</p>
+    <ol id="pages"></ol>
+
+    <section class="finish">
+      <h2>Finish</h2>
+      <label>Watermark<input id="watermark" maxlength="40" placeholder="None"></label>
+      <label>Compress
+        <select id="compression">
+          <option value="">Keep quality</option>
+          <option value="light">A little smaller</option>
+          <option value="medium">Smaller</option>
+          <option value="strong">Smallest</option>
+        </select>
+      </label>
+      <label class="tick"><input id="numbers" type="checkbox">Add page numbers</label>
+      <button id="download" class="button">Download PDF</button>
+      <button id="extract" class="ghost" hidden>Download ticked pages only</button>
+      <p id="result" role="status"></p>
+    </section>
+  </main>
+
+  <input id="files" type="file" accept="application/pdf,image/png,image/jpeg" multiple class="offscreen">
+
+  <!-- One page, up close -->
+  <dialog id="viewer">
+    <div class="viewer-bar">
+      <strong id="viewer-title"></strong>
+      <button id="sign" class="ghost">Sign</button>
+      <button id="viewer-undo" class="ghost">Undo</button>
+      <button id="close" class="button small">Done</button>
+    </div>
+    <p id="viewer-hint" class="hint"></p>
+    <div id="sheet"><img id="sheet-image" alt="The page"><div id="lines"></div></div>
+  </dialog>
+
+  <!-- Where a signature is drawn -->
+  <dialog id="signing">
+    <h2>Draw your signature</h2>
+    <canvas id="pad" width="600" height="220" aria-label="Signature drawing area"></canvas>
+    <div class="row"><button id="clear" class="ghost">Clear</button><button id="cancel-sign" class="ghost">Cancel</button><button id="use" class="button small">Use signature</button></div>
+  </dialog>
+
+  <!-- The AGPL licence asks that people using the app can get its source -->
+  <footer>Free software under the AGPL. <a href="https://github.com/taylare/shuffle">Source code</a></footer>
+
+  <p id="toast" role="alert" hidden></p>
+  <script src="/vendor/sortable.js"></script>
+  <script src="/shuffle.js"></script>
+</body>
+</html>
